@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Dependencies (none right now, but just in case)
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
