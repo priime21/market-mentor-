@@ -23,7 +23,7 @@ Personal high-level financial market intelligence dashboard for stocks, macroeco
 
 ```bash
 # Clone and enter the project
-cd hyperliquid-dashboard
+cd market-mentor
 
 # Install dependencies
 npm install

@@ -1,5 +1,5 @@
 import type { MarketRegime } from "@/types";
-import { Card } from "./DashboardLayout";
+import { Card } from "../layout/DashboardLayout";
 
 const regimeColors: Record<MarketRegime, string> = {
   "Risk-On": "text-positive border-positive/30 bg-positive/10",
