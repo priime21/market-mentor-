@@ -1,64 +1,154 @@
-# Hyperliquid Live Dashboard
+# Market Mentor
 
-A real-time, dark-themed market dashboard for [Hyperliquid](https://hyperliquid.xyz),
-built with plain HTML/CSS/JavaScript and a tiny zero-dependency Node.js server.
-It uses **public market data only** — no account, wallet, or API key required.
+Personal high-level financial market intelligence dashboard for stocks, macroeconomics, AI, crypto, and global market events.
 
-![status](https://img.shields.io/badge/data-live-1ec98b) ![deps](https://img.shields.io/badge/dependencies-none-4fd1c5)
+**This is not a trading advice app.** It provides institutional-style market intelligence, structured analysis, risk signals, and professional explanations — not buy/sell recommendations.
 
-## What it shows
+## Tech Stack
 
-- **Markets list** — live price, 24h % change, open interest, 24h volume, and funding rate for the top markets (sortable + searchable).
-- **Candlestick chart** — price history with selectable timeframe (1m → 1d) and a volume sub-chart.
-- **Coin stats** — mark price, oracle price, open interest, 24h volume, funding rate, max leverage for the selected coin.
-- **Order book** — live bids/asks with depth bars and the current spread.
-- **Recent trades** — a live stream of executed trades.
+- **Next.js 15** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **Supabase** (schema ready; localStorage fallback for demo)
+- **Recharts** (charts)
+- **Lucide React** (icons)
 
-Click any coin in the Markets list to load it into the chart, order book, and trades panels.
+## Local Setup
 
-## How it works (in plain English)
+### Prerequisites
 
-```
-  Your Browser  ──HTTP──▶  Local Node server (server.js)  ──▶  Hyperliquid REST API
-        │                  (serves the page + proxies                (snapshots, history)
-        │                   data requests to avoid CORS)
-        │
-        └──────────── WebSocket (direct) ───────────────▶  Hyperliquid WebSocket
-                       (live prices, trades, order book, candles)
-```
+- Node.js 18+ and npm
 
-- The **Node server** serves the dashboard files and forwards data requests to Hyperliquid (this avoids browser "cross-site" blocking).
-- The **browser** opens a **WebSocket** straight to Hyperliquid for the real-time stream.
-
-## Run it
-
-You need [Node.js](https://nodejs.org) (version 18 or newer — it has built-in `fetch`).
+### Installation
 
 ```bash
-cd ~/hyperliquid-dashboard
-node server.js
+# Clone and enter the project
+cd hyperliquid-dashboard
+
+# Install dependencies
+npm install
+
+# Copy environment template
+cp .env.example .env.local
+
+# Start development server
+npm run dev
 ```
 
-Then open the printed URL in your browser (default: <http://127.0.0.1:8787>).
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To use a different port:
+### Production Build
 
 ```bash
-PORT=3000 node server.js
+npm run build
+npm start
 ```
 
-Press `Ctrl+C` in the terminal to stop the server.
+## Environment Variables
 
-## Files
+Add API keys to `.env.local` (never commit this file):
 
-| File | Purpose |
-| --- | --- |
-| `server.js` | Local web server + data proxy (no dependencies). |
-| `public/index.html` | Page structure. |
-| `public/styles.css` | Dark trading-terminal styling. |
-| `public/app.js` | All the live logic: WebSocket streams, REST polling, rendering. |
+| Variable | Purpose |
+|----------|---------|
+| `OPENAI_API_KEY` | Ranking, summarization, quiz generation |
+| `ALPHA_VANTAGE_API_KEY` | Equity quotes and news sentiment |
+| `FINNHUB_API_KEY` | Equity data, news, earnings calendar |
+| `FRED_API_KEY` | Macroeconomic data (CPI, GDP, etc.) |
+| `COINGECKO_API_KEY` | Crypto prices and metadata |
+| `COINMARKETCAP_API_KEY` | Crypto rankings and global stats |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase server-side operations |
 
-## Notes
+See `.env.example` for the full list.
 
-- Educational/informational only — **not financial advice**.
-- All data comes from Hyperliquid's public endpoints (`api.hyperliquid.xyz`).
+## Supabase Setup
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Run `supabase/schema.sql` in the SQL Editor
+3. Add Supabase keys to `.env.local`
+4. Enable Row Level Security policies (included in schema)
+
+Until Supabase is configured, watchlists, theses, saved intelligence, and quiz data persist in **browser localStorage**.
+
+## Navigation
+
+| Section | Path | Description |
+|---------|------|-------------|
+| Global Dashboard | `/` | Daily command center |
+| Markets | `/markets` | Sector performance and breadth |
+| AI Sector | `/ai-sector` | AI stock and theme tracking |
+| Macro | `/macro` | Economic indicators |
+| Economic Calendar | `/economic-calendar` | Upcoming catalysts |
+| Crypto | `/crypto` | Crypto market intelligence |
+| Equity Watchlist | `/equity-watchlist` | Personal stock tracking |
+| Crypto Watchlist | `/crypto-watchlist` | Personal coin tracking |
+| Coin Deep Dive | `/crypto/[symbol]` | Individual asset analysis |
+| Thesis Tracker | `/thesis-tracker` | Structured investment theses |
+| News Intelligence | `/news` | Ranked market news |
+| Alerts | `/alerts` | Trigger notifications |
+| Saved Intelligence | `/saved` | Personal research library |
+| Market Concepts | `/concepts` | Education library |
+| Training Mode | `/training` | Analyst self-assessment |
+
+## API Routes
+
+Placeholder routes return mock data and are ready for real provider integration:
+
+- `/api/market-summary` — Global dashboard data
+- `/api/markets` — Market overview
+- `/api/top-news` — Ranked news
+- `/api/ai-sector` — AI sector data
+- `/api/macro` — Macro indicators
+- `/api/economic-calendar` — Calendar events
+- `/api/equity-watchlist` — Equity watchlist CRUD
+- `/api/crypto-summary` — Crypto dashboard
+- `/api/crypto-prices` — Crypto price feeds
+- `/api/crypto-news` — Crypto news
+- `/api/crypto-watchlist` — Crypto watchlist CRUD
+- `/api/coin-deep-dive?symbol=BTC` — Coin deep dive
+- `/api/thesis-tracker` — Thesis CRUD
+- `/api/alerts` — Alerts
+- `/api/saved-intelligence` — Saved items
+- `/api/market-concepts` — Concept library
+- `/api/quiz/get-today` — Daily quiz set
+- `/api/quiz/generate` — Generate quiz (OpenAI-ready)
+- `/api/quiz/submit` — Submit quiz answers
+- `/api/quiz/missed` — Missed questions
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js pages and API routes
+├── components/
+│   ├── dashboard/          # Feature components
+│   ├── layout/             # DashboardLayout, Sidebar, Header
+│   └── ui/                 # Badges, shared UI
+├── lib/
+│   ├── data-providers/     # API provider interfaces
+│   ├── mock/               # Demo data
+│   ├── quiz/               # Quiz engine
+│   ├── storage/            # localStorage fallback
+│   └── supabase/           # Supabase client
+└── types/                  # TypeScript definitions
+supabase/
+└── schema.sql              # Database schema
+```
+
+## Demo Data Notice
+
+All market prices, macro figures, and news items are **clearly marked demo data**. The app displays a banner on each page indicating mock data status. Connect real API keys to replace demo feeds.
+
+## Recommended API Integration Order
+
+1. **Finnhub** — Equity quotes, news, and earnings (highest impact for watchlists)
+2. **FRED** — Official macro data (replaces mock CPI, GDP, etc.)
+3. **CoinGecko** — Crypto prices and market data
+4. **OpenAI** — News ranking, summarization, and quiz generation
+5. **DeFiLlama** — DeFi TVL and stablecoin data
+6. **Alpha Vantage** — Supplementary equity and sentiment data
+
+## Disclaimer
+
+Market Mentor provides market intelligence and educational content only. It does not provide financial advice, trading recommendations, or personalized investment guidance. All data should be verified against primary sources before making decisions.
